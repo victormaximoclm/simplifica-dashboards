@@ -32,6 +32,12 @@ const FRAME_BOTTOM_GAP = 16
 // sai pela borda de baixo (overflow hidden). Se a Microsoft mudar essa altura, ajuste só aqui.
 const POWERBI_FOOTER_HEIGHT = 60
 
+// Resolução mínima em que o Power BI monta o relatório (tamanho padrão da página, 16:9). Abaixo disso alguns visuais
+// mudam de layout (ex.: a segmentação de data "Entre" joga a segunda data para uma linha escondida). O iframe é
+// renderizado nesse tamanho e reduzido com CSS, então o tamanho na tela é o mesmo, só o layout interno não quebra.
+const POWERBI_RENDER_MIN_WIDTH = 1280
+const POWERBI_RENDER_MIN_HEIGHT = 720
+
 const DashboardViewer = () => {
   const params = useParams()
   const router = useRouter()
@@ -47,6 +53,7 @@ const DashboardViewer = () => {
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [fullscreenSupported, setFullscreenSupported] = useState(false)
   const [frameHeight, setFrameHeight] = useState(null)
+  const [frameBox, setFrameBox] = useState(null)
   const viewAuditSentRef = useRef('')
   const frameRef = useRef(null)
 
@@ -163,6 +170,21 @@ const DashboardViewer = () => {
     return () => window.removeEventListener('resize', updateFrameHeight)
   }, [dashboard, focusMode, isFullscreen, updateFrameHeight])
 
+  // Tamanho real da caixa (inclui tela cheia), base da escala do iframe
+  useEffect(() => {
+    const el = frameRef.current
+
+    if (!el || typeof ResizeObserver === 'undefined') return
+
+    const observer = new ResizeObserver(() => {
+      setFrameBox({ width: el.clientWidth, height: el.clientHeight })
+    })
+
+    observer.observe(el)
+
+    return () => observer.disconnect()
+  }, [dashboard])
+
   const toggleFocusMode = () => {
     setFocusMode(prev => {
       const next = !prev
@@ -209,6 +231,28 @@ const DashboardViewer = () => {
 
   const handleReloadIframe = () => {
     setIframeReloadKey(prev => prev + 1)
+  }
+
+  const footerCrop = hidePowerBiFooter ? POWERBI_FOOTER_HEIGHT : 0
+  let iframeSizeStyle = { width: '100%', height: `calc(100% + ${footerCrop}px)` }
+
+  // De tablet para cima, caixa menor que a resolução mínima: renderiza maior e reduz (no celular o Power BI usa o
+  // layout próprio, que depende da largura real)
+  if (hidePowerBiFooter && frameBox?.width && frameBox?.height) {
+    const scale = Math.min(
+      1,
+      frameBox.width / POWERBI_RENDER_MIN_WIDTH,
+      frameBox.height / POWERBI_RENDER_MIN_HEIGHT
+    )
+
+    if (scale < 1) {
+      iframeSizeStyle = {
+        width: `${frameBox.width / scale}px`,
+        height: `${frameBox.height / scale + footerCrop}px`,
+        transform: `scale(${scale})`,
+        transformOrigin: 'top left'
+      }
+    }
   }
 
   return (
@@ -335,8 +379,7 @@ const DashboardViewer = () => {
               position: 'absolute',
               top: 0,
               left: 0,
-              width: '100%',
-              height: hidePowerBiFooter ? `calc(100% + ${POWERBI_FOOTER_HEIGHT}px)` : '100%',
+              ...iframeSizeStyle,
               border: 0,
               opacity: iframeLoaded ? 1 : 0,
               transition: 'opacity 260ms ease'
