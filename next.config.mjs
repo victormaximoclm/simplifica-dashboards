@@ -49,13 +49,13 @@ const nextConfig = {
     return [
       {
         source: '/',
-        destination: '/br/dashboards',
+        destination: '/br/home',
         permanent: false,
         locale: false
       },
       {
         source: '/:lang(br|en|fr|ar)',
-        destination: '/:lang/dashboards',
+        destination: '/:lang/home',
         permanent: false,
         locale: false
       },

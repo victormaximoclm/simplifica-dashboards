@@ -72,7 +72,7 @@ const DashboardViewer = () => {
 
             if (activeWsId && data.workspaceId !== activeWsId) {
               // Dashboard doesn't belong to active workspace — redirect to re-evaluate
-              router.replace(`/${locale}/dashboards`)
+              router.replace(`/${locale}/home`)
 
               return
             }

@@ -123,8 +123,8 @@ const WorkspaceSwitcher = () => {
     // Notify other components (e.g. VerticalMenu) to refresh
     window.dispatchEvent(new Event('workspace-changed'))
 
-    // Navigate to dashboards home so server re-evaluates the correct workspace dashboard
-    router.push(`/${locale}/dashboards`)
+    // Página de entrada: o servidor escolhe o módulo com conteúdo no novo workspace
+    router.push(`/${locale}/home`)
   }
 
   if (loading) {

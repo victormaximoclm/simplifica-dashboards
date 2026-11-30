@@ -17,7 +17,7 @@
  */
 const themeConfig = {
   templateName: 'Simpla Insights',
-  homePageUrl: '/dashboards',
+  homePageUrl: '/home',
   settingsCookieName: 'simplifica-dashboards-settings',
   /** Quando true, o app permanece no tema escuro; claro/sistema ficam desabilitados */
   forceDarkMode: false,
