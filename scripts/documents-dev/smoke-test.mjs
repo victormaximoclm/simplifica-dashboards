@@ -1029,11 +1029,11 @@ async function runTests({ s, workspaces, sandboxes, targets, fileIn, folderIn, r
       detail: `${results.map(res => res.status).join(',')} logs=${count}`
     }
   })
-  await test('painel de Logs: busca pelo nome do documento mostra quem abriu e baixou', async () => {
+  await test('Audit de Acesso: busca pelo nome do documento mostra quem abriu e baixou', async () => {
     const res = await api(
       s.superAdmin,
       'GET',
-      `/api/apps/audit-logs/admin?q=${encodeURIComponent(accessName)}&pageSize=100`
+      `/api/apps/audit-logs/access?q=${encodeURIComponent(accessName)}&pageSize=100`
     )
 
     const items = res.body?.items ?? []
@@ -1055,13 +1055,26 @@ async function runTests({ s, workspaces, sandboxes, targets, fileIn, folderIn, r
         .slice(0, 160)
     }
   })
-  await test('painel de Logs: subAdmin também vê; arquivo excluído mantém o nome no log', async () => {
+  await test('Audit de Ações não lista visualização nem download (ficam só no Audit de Acesso)', async () => {
+    const res = await api(
+      s.superAdmin,
+      'GET',
+      `/api/apps/audit-logs/admin?q=${encodeURIComponent(accessName)}&pageSize=100`
+    )
+
+    const leaked = (res.body?.items ?? []).filter(item =>
+      ['DOCUMENT_FILE_VIEW', 'DOCUMENT_FILE_DOWNLOAD'].includes(item.action)
+    )
+
+    return { ok: res.status === 200 && leaked.length === 0, detail: `HTTP ${res.status} vazados=${leaked.length}` }
+  })
+  await test('Audit de Acesso: subAdmin também vê; arquivo excluído mantém o nome no log', async () => {
     await api(s.superAdmin, 'DELETE', `/api/documents/files/${accessPdf.id}`)
 
     const res = await api(
       s.subAdmin,
       'GET',
-      `/api/apps/audit-logs/admin?q=${encodeURIComponent(accessName)}&pageSize=100`
+      `/api/apps/audit-logs/access?q=${encodeURIComponent(accessName)}&pageSize=100`
     )
 
     const view = res.body?.items?.find(item => item.action === 'DOCUMENT_FILE_VIEW' && item.entityId === accessPdf.id)
@@ -1071,8 +1084,17 @@ async function runTests({ s, workspaces, sandboxes, targets, fileIn, folderIn, r
       detail: describe(res).slice(0, 120)
     }
   })
-  await test('painel de Logs → 403 para user comum', async () =>
-    status(await api(s.userAlfa, 'GET', '/api/apps/audit-logs/admin'), 403))
+  await test('Audit de Acesso e de Ações → 403 para user comum', async () => {
+    const results = await Promise.all([
+      api(s.userAlfa, 'GET', '/api/apps/audit-logs/access'),
+      api(s.userAlfa, 'GET', '/api/apps/audit-logs/admin')
+    ])
+
+    return {
+      ok: results.every(res => res.status === 403),
+      detail: results.map(res => res.status).join(',')
+    }
+  })
 
   for (const [profile, shouldSee] of [
     ['superAdmin', true],
