@@ -50,7 +50,8 @@ export const createDashboardSchema = v.object({
   iframeCode: v.pipe(v.string(), v.minLength(1, 'Código iframe é obrigatório')),
   workspaceId: v.pipe(v.string(), v.minLength(1, 'Workspace é obrigatório')),
   allowedRoleIds: v.optional(v.array(v.string())),
-  title: v.optional(v.string())
+  title: v.optional(v.string()),
+  showPowerBiFooter: v.optional(v.boolean())
 })
 
 // ── Custom Roles ────────────────────────────

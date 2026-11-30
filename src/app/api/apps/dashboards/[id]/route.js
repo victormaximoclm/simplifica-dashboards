@@ -104,7 +104,7 @@ async function handlePutAction(req, { params }) {
   }
 
   const body = await req.json()
-  const { iframeCode, workspaceId, allowedRoleIds, title: customTitle } = body
+  const { iframeCode, workspaceId, allowedRoleIds, title: customTitle, showPowerBiFooter } = body
 
   const existing = await prisma.dashboard.findUnique({ where: { id } })
 
@@ -148,6 +148,10 @@ async function handlePutAction(req, { params }) {
     updateData.title = sanitizeDashboardTitle(customTitle || parsed.title)
   } else if (customTitle) {
     updateData.title = sanitizeDashboardTitle(customTitle)
+  }
+
+  if (typeof showPowerBiFooter === 'boolean') {
+    updateData.showPowerBiFooter = showPowerBiFooter
   }
 
   if (workspaceId && workspaceId !== existing.workspaceId) {
@@ -244,8 +248,16 @@ async function handlePutAction(req, { params }) {
     action: 'DASHBOARD_UPDATE',
     resource: 'dashboard',
     resourceId: dashboard.id,
-    before: { title: existing.title, workspaceId: existing.workspaceId },
-    after: { title: dashboard.title, workspaceId: dashboard.workspaceId },
+    before: {
+      title: existing.title,
+      workspaceId: existing.workspaceId,
+      showPowerBiFooter: existing.showPowerBiFooter
+    },
+    after: {
+      title: dashboard.title,
+      workspaceId: dashboard.workspaceId,
+      showPowerBiFooter: dashboard.showPowerBiFooter
+    },
     metadata: { requestId },
     requestId
   })
