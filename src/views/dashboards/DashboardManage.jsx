@@ -29,6 +29,8 @@ import Select from '@mui/material/Select'
 import OutlinedInput from '@mui/material/OutlinedInput'
 import Checkbox from '@mui/material/Checkbox'
 import ListItemText from '@mui/material/ListItemText'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import Switch from '@mui/material/Switch'
 import { useSession } from 'next-auth/react'
 
 const DashboardManage = ({ workspaces }) => {
@@ -50,7 +52,8 @@ const DashboardManage = ({ workspaces }) => {
     iframeCode: '',
     title: '',
     workspaceId: '',
-    allowedRoleIds: []
+    allowedRoleIds: [],
+    showPowerBiFooter: false
   })
 
   // Workspace ativo do WorkspaceSwitcher (localStorage, com fallback no cookie)
@@ -97,7 +100,7 @@ const DashboardManage = ({ workspaces }) => {
   }, [fetchCustomRoles])
 
   const resetForm = () => {
-    setFormData({ iframeCode: '', title: '', workspaceId: '', allowedRoleIds: [] })
+    setFormData({ iframeCode: '', title: '', workspaceId: '', allowedRoleIds: [], showPowerBiFooter: false })
     setEditingDashboard(null)
     setError('')
   }
@@ -121,7 +124,8 @@ const DashboardManage = ({ workspaces }) => {
       iframeCode: '',
       title: dashboard.title,
       workspaceId: dashboard.workspaceId,
-      allowedRoleIds: (dashboard.permissions || []).map(p => p.customRoleId) // ← mudou
+      allowedRoleIds: (dashboard.permissions || []).map(p => p.customRoleId), // ← mudou
+      showPowerBiFooter: Boolean(dashboard.showPowerBiFooter)
     })
     setDialogOpen(true)
   }
@@ -355,6 +359,22 @@ const DashboardManage = ({ workspaces }) => {
                 )}
               </Select>
             </FormControl>
+            {isHighAdmin && (
+              <Box>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={formData.showPowerBiFooter}
+                      onChange={e => setFormData(prev => ({ ...prev, showPowerBiFooter: e.target.checked }))}
+                    />
+                  }
+                  label='Mostrar barra inferior do Power BI'
+                />
+                <Typography variant='caption' color='text.secondary' display='block'>
+                  Ative nos relatórios sem botões de navegação entre páginas: a barra traz as páginas e o zoom.
+                </Typography>
+              </Box>
+            )}
             <Alert severity='info' variant='outlined'>
               <Typography variant='body2'>
                 <strong>Super Admin</strong> e <strong>Admin</strong> sempre veem todos os dashboards.

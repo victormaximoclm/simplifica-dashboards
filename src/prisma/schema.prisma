@@ -85,6 +85,8 @@ model Dashboard {
   iframeCode    String
   workspaceId   String
   workspace     Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  // Barra inferior do Power BI (páginas e zoom): escondida por padrão, ligada nos relatórios sem botões de navegação
+  showPowerBiFooter Boolean           @default(false)
   allowedRoles  DashboardVisibility[]
   notifications Notification[]
   createdAt     DateTime              @default(now())

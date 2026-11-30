@@ -233,7 +233,8 @@ const DashboardViewer = () => {
     setIframeReloadKey(prev => prev + 1)
   }
 
-  const footerCrop = hidePowerBiFooter ? POWERBI_FOOTER_HEIGHT : 0
+  // Relatórios sem botões de navegação precisam da barra inferior: a opção fica em Gerenciar Dashboards
+  const footerCrop = hidePowerBiFooter && !dashboard.showPowerBiFooter ? POWERBI_FOOTER_HEIGHT : 0
   let iframeSizeStyle = { width: '100%', height: `calc(100% + ${footerCrop}px)` }
 
   // De tablet para cima, caixa menor que a resolução mínima: renderiza maior e reduz (no celular o Power BI usa o

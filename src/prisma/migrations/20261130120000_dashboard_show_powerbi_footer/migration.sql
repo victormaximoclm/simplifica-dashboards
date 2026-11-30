@@ -1,0 +1,1 @@
+ALTER TABLE "Dashboard" ADD COLUMN "showPowerBiFooter" BOOLEAN NOT NULL DEFAULT false;

@@ -219,7 +219,7 @@ async function handlePostAction(req) {
     return response
   }
 
-  const { iframeCode, workspaceId, allowedRoleIds, title: customTitle } = parsed.data
+  const { iframeCode, workspaceId, allowedRoleIds, title: customTitle, showPowerBiFooter } = parsed.data
 
   // Validate workspace exists
   const workspace = await prisma.workspace.findUnique({
@@ -275,7 +275,8 @@ async function handlePostAction(req) {
       title: sanitizeDashboardTitle(customTitle || iframeParsed.title),
       embedUrl: iframeParsed.embedUrl,
       iframeCode,
-      workspaceId
+      workspaceId,
+      showPowerBiFooter: showPowerBiFooter === true
     },
     include: dashboardIncludes
   })
