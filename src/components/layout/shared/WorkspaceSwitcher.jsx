@@ -176,8 +176,19 @@ const WorkspaceSwitcher = () => {
           >
             <Paper className={settings.skin === 'bordered' ? 'border shadow-none' : 'shadow-lg'}>
               <ClickAwayListener onClickAway={handleClose}>
-                <MenuList onKeyDown={handleClose}>
-                  <div className='pli-4 plb-2'>
+                {/* Altura limitada com rolagem: com muitos workspaces a lista não passa da tela. Ao abrir, o foco
+                    vai para o workspace atual (e a lista rola até ele); setas navegam, Esc e Tab fecham */}
+                <MenuList
+                  autoFocusItem={open}
+                  onKeyDown={event => {
+                    if (event.key === 'Escape' || event.key === 'Tab') handleClose()
+                  }}
+                  sx={{ maxHeight: 'min(420px, 60vh)', overflowY: 'auto', pt: 0 }}
+                >
+                  <div
+                    className='pli-4 plb-2'
+                    style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--mui-palette-background-paper)' }}
+                  >
                     <Typography variant='caption' color='text.disabled' className='uppercase'>
                       Espaços de Trabalho
                     </Typography>
