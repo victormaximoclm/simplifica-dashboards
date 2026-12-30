@@ -165,6 +165,24 @@ model User {
   documentFiles          DocumentFile[]        @relation("DocumentFileCreator")
   documentHtmlTemplates  DocumentHtmlTemplate[] @relation("DocumentHtmlTemplateCreator")
   documentSitePages      DocumentSitePage[]    @relation("DocumentSitePageUpdater")
+  activityDays           UserActivityDay[]
+}
+
+/**
+ * Um registro por usuário por dia em que ele usou a plataforma (fuso America/Sao_Paulo).
+ * Gravado por touchUserActivity; alimenta frequência e usuários ativos no Relatório de Uso.
+ * workspaceId é o workspace de origem do usuário naquele dia (sem chave estrangeira, para o histórico sobreviver).
+ */
+model UserActivityDay {
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day         DateTime @db.Date
+  workspaceId String?
+  createdAt   DateTime @default(now())
+
+  @@id([userId, day])
+  @@index([day])
+  @@index([workspaceId, day])
 }
 
 model UserIntegration {

@@ -16,6 +16,8 @@
     "documents:mock": "dotenv -e .env -- node scripts/documents-dev/seed-mock.mjs",
     "documents:mock:clean": "dotenv -e .env -- node scripts/documents-dev/seed-mock.mjs --clean",
     "documents:smoke": "dotenv -e .env -- node scripts/documents-dev/smoke-test.mjs",
+    "usage:mock": "dotenv -e .env -- node scripts/documents-dev/seed-usage.mjs",
+    "usage:mock:clean": "dotenv -e .env -- node scripts/documents-dev/seed-usage.mjs --clean",
     "postinstall": "prisma generate && npm run build:icons",
     "removeI18n": "tsx src/remove-translation-scripts/index.js",
     "clean": "rm -rf .next",

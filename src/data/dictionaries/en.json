@@ -43,6 +43,7 @@
         "auditLogs": "Audit Log",
         "auditAccess": "Access Audit",
         "auditActions": "Admin Audit",
+        "usageReport": "Usage Report",
         "manageDashboards": "Manage Dashboards",
         "forms": "Forms",
         "manageForms": "Manage Forms",

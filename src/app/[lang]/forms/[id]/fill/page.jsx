@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getServerSession } from 'next-auth'
 
 import { authOptions } from '@/libs/auth'
+import { createDedupedAuditLog } from '@/libs/auditService'
 import { isHighAdmin } from '@/utils/roleHelpers'
 import { prisma } from '@/libs/prisma'
 import { canNonHighAdminAccessForm, getUserFormContext } from '@/libs/formAccess'
@@ -48,6 +49,17 @@ const FormFillPage = async ({ params }) => {
   }
 
   const canManage = await canGeneratePublicLinksInFill(role, form, ctx)
+
+  // Abertura do formulário (Relatório de Uso: aberturas x envios). Uma por usuário e formulário a cada 15 min.
+  await createDedupedAuditLog({
+    userId: session.user.id,
+    tenantId: form.workspaceId,
+    action: 'FORM_VIEW',
+    resource: 'form',
+    resourceId: form.id,
+    metadata: { name: form.title, source: 'form-fill-page' },
+    dedupeWindowMinutes: 15
+  }).catch(() => {})
 
   return <FormFillView form={toClientForm(form)} canManage={canManage} lang={lang} />
 }

@@ -142,6 +142,15 @@ graph TB
 - **Auditoria:** duas telas (`audit-logs` = acessos, `audit-actions` = ações críticas) alimentadas por `/api/audit-logs/*`. `createAuditLog` redige campos sensíveis (incluindo e-mail) e engole falhas de escrita.
 - **Notificações:** `/api/apps/notifications`, visibilidade por papel, janela de 14 dias.
 
+### Relatório de Uso
+
+**Entrada:** `src/libs/usageReport.js` (agregação), `src/libs/usageReportAccess.js` (acesso), `GET /api/apps/usage-report`, `src/views/apps/usage-report/*`, página `apps/usage-report`.
+
+- **Acesso:** só superAdmin e subAdmin, com o papel lido do banco (`canViewUsageReport`). Não usa o `SuperAdminGuard`, que também libera quem compartilha formulários. Workspaces privados ficam fora do relatório inteiro (contagens, usuários de origem neles, conteúdo e filtro), para todos os perfis.
+- **Fontes:** `AuditLog` (`DASHBOARD_VIEW`, `FORM_VIEW`, `FORM_SUBMIT*`, `DOCUMENT_FILE_VIEW/DOWNLOAD/UPLOAD`, `DOCUMENT_HTML_CREATE`, `DOCUMENT_SITE_CREATE`, `USER_LOGIN`) e `UserActivityDay` (um registro por usuário e dia, gravado por `touchUserActivity`; a migration preencheu o histórico a partir do `AuditLog`). `FORM_VIEW` é gravado pela página de preenchimento (deduplicado em 15 min), não pelo link público.
+- **Regras:** tudo agregado no banco (`$queryRaw` parametrizado), dias e horas em America/Sao_Paulo. Conteúdo conta no workspace do item (`tenantId`); usuários, no workspace de origem. Administradores ficam fora por padrão (`includeAdmins=1`). Frequência = dias com uso por semana, calculada sobre os dias úteis do período. Período de até 366 dias, comparado com o período anterior de mesmo tamanho.
+- **Mock:** `pnpm usage:mock` (ver `scripts/documents-dev/README.md`).
+
 ### Camada de framework e UI compartilhada
 
 - `@layouts` (casca), `@menu` (menu vertical, popouts com floating-ui) e `components/layout/*` (Navbar, Footer, `VerticalMenu`). O menu é montado em `VerticalMenu.jsx` com condições por papel; só os rótulos vêm do dicionário.
