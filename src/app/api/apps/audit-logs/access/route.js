@@ -13,6 +13,7 @@ import { isHighAdmin } from '@/utils/roleHelpers'
 const ACCESS_TYPES = {
   login: ['USER_LOGIN'],
   dashboard: ['DASHBOARD_VIEW', 'EMBED_ACCESS_BLOCKED'],
+  form_view: ['FORM_VIEW'],
   file_view: ['DOCUMENT_FILE_VIEW'],
   file_download: ['DOCUMENT_FILE_DOWNLOAD']
 }

@@ -223,6 +223,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             )}
             {isHighAdmin && (
               <>
+                <MenuItem href={`/${locale}/apps/usage-report`} icon={<i className='tabler-chart-histogram' />}>
+                  {dictionary['navigation'].usageReport || 'Relatório de Uso'}
+                </MenuItem>
                 <MenuItem href={`/${locale}/apps/audit-logs`} icon={<i className='tabler-shield-search' />}>
                   {dictionary['navigation'].auditAccess || dictionary['navigation'].auditLogs || 'Audit de Acesso'}
                 </MenuItem>

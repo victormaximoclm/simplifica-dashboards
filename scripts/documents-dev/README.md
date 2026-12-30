@@ -56,6 +56,15 @@ pnpm documents:mock:clean      # remove SOMENTE o que o script criou (banco + ar
 
 Os documentos são criados pela API real (a app precisa estar no ar), então o `storageKey`, o disco e o banco ficam coerentes. Estrutura no [MOCK] Alfa: `Contratos/{2024,2025}`, `Financeiro/Notas Fiscais`, `RH/Políticas`, `Marketing/Imagens`, `Nivel 1/…/Nivel 10`, `Pasta vazia`, `Muitos itens` (60 itens), um ZIP de ~20 MB e um arquivo de cada tipo permitido.
 
+Para o **Relatório de Uso** (`/br/apps/usage-report`), depois do `documents:mock`:
+
+```bash
+pnpm usage:mock         # 90 dias de eventos fictícios (AuditLog + UserActivityDay), 8 usuários e dashboards/formulários "[MOCK] Uso"
+pnpm usage:mock:clean   # remove o que o usage:mock criou (eventos marcados com metadata.mock = 'usage-report')
+```
+
+Grava direto no banco (não precisa da app no ar). Rodar de novo recria tudo do zero.
+
 ## Smoke test de API
 
 ```bash
