@@ -294,7 +294,9 @@ return (
             fields={WEBHOOK_LIST_FIELDS}
           />
           <DependsOnEditor field={field} allFields={allFields} onChange={onChange} />
-          <ExtraFieldsEditor extraFields={field.extraFields ?? []} onChange={list => update('extraFields', list)} />
+          {field.type === 'multi-select-dynamic' && (
+            <ExtraFieldsEditor extraFields={field.extraFields ?? []} onChange={list => update('extraFields', list)} />
+          )}
         </>
       )}
 
